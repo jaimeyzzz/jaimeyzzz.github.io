@@ -4,6 +4,7 @@ import argparse
 import html
 import json
 import mimetypes
+import os
 import re
 import shutil
 import subprocess
@@ -21,7 +22,7 @@ from bs4 import BeautifulSoup
 from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 API_ROOT = "https://api.weixin.qq.com"
 
 
@@ -30,7 +31,7 @@ def parse_args():
     parser.add_argument("--post", type=Path, help="Source file under _posts; defaults to latest post.")
     parser.add_argument("--secrets", type=Path, default=ROOT / ".secrets/wechat.env")
     parser.add_argument("--cover", type=Path, help="Optional custom cover; defaults to a generated title cover.")
-    parser.add_argument("--preview", type=Path, default=ROOT / ".preview/wechat-draft.html")
+    parser.add_argument("--preview", type=Path, default=ROOT / ".preview/wechat/wechat-draft.html")
     parser.add_argument("--submit", action="store_true", help="Create a draft through the WeChat API.")
     parser.add_argument("--update-media-id", help="Update an existing WeChat draft instead of creating one.")
     return parser.parse_args()
@@ -85,7 +86,7 @@ def run_jekyll():
     subprocess.run(
         ["jekyll", "build"],
         cwd=ROOT,
-        env={**__import__("os").environ, **environment},
+        env={**os.environ, **environment},
         check=True,
         stdout=subprocess.DEVNULL,
     )
@@ -376,6 +377,7 @@ def extract_article(page_path, source_url, formula_directory):
         svg_source = str(svg)
         for variable, color in svg_colors.items():
             svg_source = svg_source.replace(variable, color)
+        formula_directory.mkdir(parents=True, exist_ok=True)
         output = formula_directory / f"figure-{index}.png"
         cairosvg.svg2png(
             bytestring=svg_source.encode("utf-8"),
@@ -566,7 +568,11 @@ def main():
     for image in content.select("img[data-local-image]"):
         local_path = Path(image["data-local-image"])
         image["src"] = local_path.relative_to(args.preview.parent).as_posix()
-    args.preview.write_text(preview_document(metadata["title"], content), encoding="utf-8")
+    # Rewrite site-root images only in the local copy. Uploads use the original paths.
+    preview = preview_document(metadata["title"], content)
+    assets = Path(os.path.relpath(ROOT / "assets", args.preview.parent)).as_posix()
+    preview = preview.replace('src="/assets/', f'src="{assets}/')
+    args.preview.write_text(preview, encoding="utf-8")
     print(f"Preview written: {args.preview}")
 
     if not args.submit:

@@ -2,6 +2,8 @@
 title: "Kimi K3 学习笔记（二）：Attention Residuals"
 description: ""
 tags: [llm, learning-log, kimi]
+topic: "Residual 与信息流"
+topic_order: 1
 references:
   - key: resnet
     title: "Deep Residual Learning for Image Recognition"

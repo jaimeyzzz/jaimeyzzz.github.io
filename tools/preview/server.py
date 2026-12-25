@@ -23,11 +23,11 @@ import mimetypes
 import subprocess
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import markdown
 from render import (
     ROOT, compile_css, parse_doc, date_from_filename, slugify,
     render_markdown, MATHJAX, blog_config,
     process_citations, render_references,
+    group_by_topic,
 )
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8811
@@ -62,13 +62,17 @@ def collect():
 def render_index(css, base="/"):
     drafts, posts = collect()
 
-    def row(slug, meta, date, draft):
+    def row(slug, meta, date, is_draft):
         title = html.escape(str(meta.get("title", "(untitled)")))
-        when = date.strftime("%Y · %b %-d") if date else "draft"
+        when = date.strftime("%Y · %b %-d") if date else "Draft"
+        topic = html.escape(str(meta.get("topic") or "其他"))
         summ = html.escape(str(meta.get("description") or meta.get("lead") or ""))
-        zhihu = ('' if draft else
+        status_class = " is-draft" if is_draft else ""
+        zhihu = ("" if is_draft else
                  f'<a href="zhihu/{slug}" style="display:inline-block;margin-top:8px;font-size:13px">知乎复制页 →</a>')
-        return (f'<li class="post-list__item"><span class="post-list__date">{when}</span>'
+        return (f'<li class="post-list__item"><div class="post-list__meta">'
+                f'<span class="post-list__status{status_class}">{when}</span>'
+                f'<span class="post-list__topic">{topic}</span></div>'
                 f'<h2 class="post-list__title"><a href="p/{slug}">{title}</a></h2>'
                 f'<p class="post-list__excerpt">{summ}</p>{zhihu}</li>')
 
@@ -76,14 +80,24 @@ def render_index(css, base="/"):
     parts = ['<header class="masthead"><p class="masthead__kicker">Local preview</p>'
              f'<h1 class="masthead__title">{html.escape(b_title)}</h1>'
              f'<p class="masthead__tagline">{html.escape(b_tagline)}</p></header>']
-    if drafts:
-        parts.append('<h2 style="font-family:serif;margin:8px 0 4px">Drafts '
-                     '<span style="font-size:13px;color:var(--text-faint)">(只有你能看到)</span></h2>'
-                     '<ul class="post-list">'
-                     + "".join(row(s, m, None, True) for s, m, b, d in drafts) + "</ul>")
-    parts.append('<h2 style="font-family:serif;margin:24px 0 4px">Published</h2><ul class="post-list">'
-                 + ("".join(row(s, m, d, False) for s, m, b, d in posts)
-                    or '<li class="empty-note">还没有已发布的文章。</li>') + "</ul>")
+    items = [(s, m, d, True) for s, m, _, d in drafts]
+    items += [(s, m, d, False) for s, m, _, d in posts]
+    groups = group_by_topic(items, 1)
+    parts.append('<nav class="topic-nav" aria-label="Topics">' + "".join(
+        f'<a href="#topic-{index}">{html.escape(name)}</a>'
+        for index, (name, _, _) in enumerate(groups, start=1)
+    ) + '</nav>')
+    for index, (name, description, topic_items) in enumerate(groups, start=1):
+        draft_count = sum(1 for _, _, _, is_draft in topic_items if is_draft)
+        count_text = f'{len(topic_items)} 篇' + (f' · {draft_count} 篇草稿' if draft_count else '')
+        parts.append(
+            f'<section class="topic-group" id="topic-{index}">'
+            f'<header class="topic-group__header"><div><h2>{html.escape(name)}</h2>'
+            f'<p>{html.escape(description)}</p></div><span>{count_text}</span></header>'
+            f'<ul class="post-list">{"".join(row(*item) for item in topic_items)}</ul></section>'
+        )
+    if not items:
+        parts.append('<p class="empty-note">还没有文章。</p>')
     return SHELL.format(base=base, title="Notes · preview", css=css, banner="", body="".join(parts), mathjax=MATHJAX)
 
 
@@ -110,7 +124,7 @@ def generate_zhihu_page(slug):
     if not source:
         return None
     subprocess.run(
-        [sys.executable, os.path.join(ROOT, "scripts", "zhihu_export.py"), "--post", source],
+        [sys.executable, os.path.join(ROOT, "tools", "publish", "zhihu_export.py"), "--post", source],
         cwd=ROOT,
         check=True,
         stdout=subprocess.DEVNULL,
@@ -135,10 +149,9 @@ def _article(css, meta, body, date, is_draft, base="/", slug=""):
         tags_html = f'<div class="article__tags">{chips}</div>'
     banner = ('<div class="draft-banner">Draft preview — 本地草稿，未发布</div>'
               if is_draft else "")
-    zhihu = ('' if is_draft else
-             '<p style="margin:12px 0 20px"><a href="zhihu/'
-             + slug
-             + '" id="zhihu-copy-link">知乎富文本复制页 →</a></p>')
+    zhihu = ("" if is_draft else
+             f'<p style="margin:12px 0 20px"><a href="{base}zhihu/{slug}" '
+             'id="zhihu-copy-link">知乎富文本复制页 →</a></p>')
     body = (f'<header class="masthead"><h1 class="masthead__title" style="font-size:26px">'
             f'<a href="./">Notes</a></h1></header>'
             f'<article class="article"><header class="article__header">'
@@ -186,12 +199,13 @@ class Handler(BaseHTTPRequestHandler):
             except subprocess.CalledProcessError:
                 return self._send(500, "Zhihu export failed")
             if fp:
-                with open(fp, encoding="utf-8") as f:
-                    return self._send(200, f.read())
+                with open(fp, encoding="utf-8") as file:
+                    return self._send(200, file.read())
             return self._send(404, "Post not found")
         if path.startswith("/assets/"):
-            fp = os.path.normpath(os.path.join(ROOT, path.lstrip("/")))
-            if fp.startswith(ROOT) and os.path.isfile(fp):
+            root = os.path.realpath(os.path.join(ROOT, "assets"))
+            fp = os.path.realpath(os.path.join(ROOT, path.lstrip("/")))
+            if fp.startswith(root + os.sep) and os.path.isfile(fp):
                 ctype = mimetypes.guess_type(fp)[0] or "application/octet-stream"
                 with open(fp, "rb") as f:
                     data = f.read()
@@ -202,12 +216,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, data, ctype)
         if path.startswith("/zhihu/"):
             relative = path.removeprefix("/zhihu/")
-            root = os.path.join(ROOT, ".preview", "zhihu")
-            fp = os.path.normpath(os.path.join(root, relative))
-            if fp.startswith(root) and os.path.isfile(fp):
+            root = os.path.realpath(os.path.join(ROOT, ".preview", "zhihu"))
+            fp = os.path.realpath(os.path.join(root, relative))
+            if fp.startswith(root + os.sep) and os.path.isfile(fp):
                 ctype = mimetypes.guess_type(fp)[0] or "application/octet-stream"
-                with open(fp, "rb") as f:
-                    return self._send(200, f.read(), ctype)
+                with open(fp, "rb") as file:
+                    return self._send(200, file.read(), ctype)
         return self._send(404, "Not found")
 
 

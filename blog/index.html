@@ -5,21 +5,48 @@ permalink: /blog/
 ---
 
 {% if site.posts.size > 0 %}
-<ul class="post-list">
-  {% for post in site.posts %}
-  <li class="post-list__item">
-    <span class="post-list__date">{{ post.date | date: "%Y · %b %-d" }}</span>
-    <h2 class="post-list__title"><a href="{{ post.url }}">{{ post.title }}</a></h2>
-    {% assign summary = post.description | default: post.lead | default: post.excerpt %}
-    {% if summary %}<p class="post-list__excerpt">{{ summary | strip_html | strip_newlines | truncate: 180 }}</p>{% endif %}
-    {% if post.tags and post.tags.size > 0 %}
-    <div class="post-list__tags">
-      {% for tag in post.tags %}<span class="tag">{{ tag }}</span>{% endfor %}
-    </div>
-    {% endif %}
-  </li>
+{% assign topics = "研究路线与思考|Attention 与长上下文|Residual 与信息流|模型训练与优化|推理计算与生成加速" | split: "|" %}
+
+<nav class="topic-nav" aria-label="Topics">
+  {% for topic in topics %}
+    {% assign topic_posts = site.posts | where: "topic", topic | sort: "topic_order" %}
+    {% if topic_posts.size > 0 %}<a href="#topic-{{ forloop.index }}">{{ topic }}</a>{% endif %}
   {% endfor %}
-</ul>
+</nav>
+
+{% for topic in topics %}
+  {% assign topic_posts = site.posts | where: "topic", topic | sort: "topic_order" %}
+  {% if topic_posts.size > 0 %}
+  <section class="topic-group" id="topic-{{ forloop.index }}">
+    <header class="topic-group__header">
+      <div>
+        <h2>{{ topic }}</h2>
+        {% case topic %}
+          {% when "研究路线与思考" %}<p>学习规划、研究方法与个人问题意识。</p>
+          {% when "Attention 与长上下文" %}<p>Attention 机制、KV、稀疏访问与长上下文建模。</p>
+          {% when "Residual 与信息流" %}<p>跨层连接、Residual Stream 与深度方向的信息传递。</p>
+          {% when "模型训练与优化" %}<p>MoE、优化器、训练动力学与参数效率。</p>
+          {% when "推理计算与生成加速" %}<p>循环深度、隐空间推理与生成阶段的计算加速。</p>
+        {% endcase %}
+      </div>
+      <span>{{ topic_posts.size }} 篇</span>
+    </header>
+    <ul class="post-list">
+      {% for post in topic_posts %}
+      <li class="post-list__item">
+        <div class="post-list__meta">
+          <span class="post-list__status">{{ post.date | date: "%Y · %b %-d" }}</span>
+          <span class="post-list__topic">{{ post.topic }}</span>
+        </div>
+        <h2 class="post-list__title"><a href="{{ post.url }}">{{ post.title }}</a></h2>
+        {% assign summary = post.description | default: post.lead | default: post.excerpt %}
+        {% if summary %}<p class="post-list__excerpt">{{ summary | strip_html | strip_newlines | truncate: 180 }}</p>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+{% endfor %}
 {% else %}
 <p class="empty-note">No posts published yet — drafts are brewing.</p>
 {% endif %}

@@ -3,19 +3,19 @@
 Install dependencies:
 
 ```bash
-python3 -m pip install -r scripts/requirements.txt
+python3 -m pip install -r tools/requirements.txt
 ```
 
 Generate a local preview for the latest published post:
 
 ```bash
-python3 scripts/wechat_sync.py
+python3 tools/publish/wechat_sync.py
 ```
 
 Create a WeChat Official Account draft:
 
 ```bash
-python3 scripts/wechat_sync.py --submit
+python3 tools/publish/wechat_sync.py --submit
 ```
 
 Use `--post _posts/YYYY-MM-DD-slug.md` to select a specific article. Credentials are read from the ignored local `.secrets/wechat.env`:
@@ -34,7 +34,7 @@ On submission, the script looks up drafts by exact article title: an existing dr
 Generate a private copy page for the latest published article:
 
 ```bash
-python3 scripts/zhihu_export.py
+python3 tools/publish/zhihu_export.py
 ```
 
 Use `--post _posts/YYYY-MM-DD-slug.md` to select an article. The private preview server also exposes a `知乎复制页` link beside every published article and on its preview page.

@@ -9,7 +9,7 @@ import urllib.request
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 REPOSITORY_ID = "MDEwOlJlcG9zaXRvcnkzMzczOTQxNzM="
 CATEGORY_ID = "DIC_kwDOFBw5_c4DCa1e"
 GRAPHQL_URL = "https://api.github.com/graphql"

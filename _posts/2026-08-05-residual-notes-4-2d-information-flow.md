@@ -2,6 +2,8 @@
 title: "Residual 学习笔记（四）：信息流的二维视角"
 description: "从 sequence 与 layer 两个维度理解 residual 所定义的信息传递方式。"
 tags: [llm, learning-log, residual]
+topic: "Residual 与信息流"
+topic_order: 5
 references: []
 ---
 

@@ -3,6 +3,8 @@ title: "Looped Transformer 学习笔记"
 date: 2026-10-22
 description: "学习 Looped Transformer、循环深度、KV 复用与隐空间推理。"
 tags: [llm, learning-log, transformer, latent-reasoning]
+topic: "推理计算与生成加速"
+topic_order: 1
 references:
   - key: universal-transformers
     title: "Universal Transformers"

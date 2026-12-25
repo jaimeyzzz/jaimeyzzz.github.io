@@ -97,13 +97,17 @@ exclude:
   - README_de.md
   - LICENSE
   - minimal-light.gemspec
-  - html_source_file/
+  - _archive/
   - assets/img/fine/
   - assets/img/_originals_backup/
   # Dev tooling & local preview output — never ship to the live site.
   - tools/
-  - scripts/
-  - .blog_preview/
   - .preview/
   - __pycache__/
   - vendor/
+  # Private research workspace used by parallel paper-reading agents.
+  - research/
+  - .agent-workflow.json
+  - reading-plan.json
+  - .secrets/
+  - .blog_preview/

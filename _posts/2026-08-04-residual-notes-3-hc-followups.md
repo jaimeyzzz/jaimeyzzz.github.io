@@ -2,6 +2,8 @@
 title: "Residual 学习笔记（三）：Hyper-Connections 的后续工作"
 description: "阅读 Hyper-Connections 路线的后续研究。"
 tags: [llm, learning-log, residual]
+topic: "Residual 与信息流"
+topic_order: 4
 references:
   - key: stream-collapse
     title: "Analyzing Stream Collapse in Hyper-Connections: From Diagnosis to Mitigation"

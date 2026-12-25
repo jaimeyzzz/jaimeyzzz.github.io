@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "_site"
 
 
@@ -15,6 +15,25 @@ def fail(message):
 
 
 def main():
+    private = {
+        "_drafts", "research", ".secrets", ".preview", ".blog_preview",
+        ".agent-workflow.json", "reading-plan.json", "_archive", "tools",
+        ".agent_image_originals", ".agent_image_previews",
+    }
+    leaked = sorted(p.name for p in SITE.iterdir() if p.name in private)
+    if leaked:
+        fail(f"private or development files in site: {leaked}")
+    blog = SITE / "blog/index.html"
+    if not blog.is_file():
+        fail("blog index is missing")
+    links = re.findall(r'href="(/\d{4}/\d{2}/\d{2}/[^"]+\.html)"', blog.read_text(encoding="utf-8"))
+    published = {"/" + p.relative_to(SITE).as_posix() for p in SITE.glob("????/??/??/*.html")}
+    sources = {"/" + p.stem.replace("-", "/", 3) + ".html" for p in (ROOT / "_posts").glob("*.md")}
+    if published - sources:
+        fail(f"unexpected article pages: {sorted(published - sources)}")
+    if not published or sorted(links) != sorted(published):
+        fail("blog must link to each built article exactly once")
+
     index = SITE / "index.html"
     stylesheet = SITE / "assets/css/style.css"
     if not index.is_file():

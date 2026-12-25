@@ -3,6 +3,8 @@ title: "Kimi K3 学习笔记（四）：Muon 优化器"
 date: 2026-09-21
 description: "围绕 Kimi K3 报告，学习和整理 Muon 优化器及其相关工作。"
 tags: [llm, learning-log, kimi, optimizer]
+topic: "模型训练与优化"
+topic_order: 3
 references:
   - key: adam
     title: "Adam: A Method for Stochastic Optimization"

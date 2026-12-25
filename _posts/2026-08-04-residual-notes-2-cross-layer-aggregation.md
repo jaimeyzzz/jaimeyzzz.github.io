@@ -2,6 +2,8 @@
 title: "Residual 学习笔记（二）：跨层信息聚合方法"
 description: "阅读其他 residual 相关工作。"
 tags: [llm, learning-log, residual]
+topic: "Residual 与信息流"
+topic_order: 3
 references:
   - key: dca
     title: "DeepCrossAttention: Supercharging Transformer Residual Connections"

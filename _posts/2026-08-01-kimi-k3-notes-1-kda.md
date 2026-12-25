@@ -2,6 +2,8 @@
 title: "Kimi K3 学习笔记（一）：Kimi Delta Attention"
 description: ""
 tags: [llm, learning-log, kimi]
+topic: "Attention 与长上下文"
+topic_order: 1
 references:
   - key: katharopoulos2020
     title: "Transformers are RNNs: Fast Autoregressive Transformers with Linear Attention"

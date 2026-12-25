@@ -7,15 +7,18 @@ Gemfile.lock
 git-update.sh
 assets/img/_originals_backup/
 .preview/
+/.blog_preview/
+/research/
+/.agent-workflow.json
+/reading-plan.json
 
 # Blog drafts — never publish these. Preview locally, then move to _posts/.
 _drafts/
-.blog_preview/
 .secrets/
 __pycache__/
 # Keep private preview infrastructure notes local, but version the reusable code.
-tools/*
-!tools/preview/
-tools/preview/*
-!tools/preview/render.py
-!tools/preview/server.py
+/tools/preview/README.md
+
+# Local image copies generated for visual inspection
+/.agent_image_originals/
+/.agent_image_previews/

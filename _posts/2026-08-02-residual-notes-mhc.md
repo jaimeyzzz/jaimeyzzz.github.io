@@ -2,6 +2,8 @@
 title: "Residual 学习笔记（一）：Manifold-Constrained Hyper-Connections"
 description: ""
 tags: [llm, learning-log, residual]
+topic: "Residual 与信息流"
+topic_order: 2
 references:
   - key: highway
     title: "Highway Networks"

@@ -120,9 +120,77 @@ img { max-width: 100%; height: auto; display: block; }
 .masthead__nav .sep { margin: 0 10px; opacity: .5; }
 
 /* ---------- Post list (index) ---------- */
+.topic-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: -8px 0 46px;
+  font-family: $font-sans;
+  font-size: 13px;
+}
+.topic-nav a {
+  color: var(--text-mute);
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  padding: 6px 12px;
+  background: var(--bg-tint);
+}
+.topic-nav a:hover { color: var(--accent); border-color: var(--accent); }
+
+.topic-group { margin: 0 0 56px; scroll-margin-top: 24px; }
+.topic-group__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-strong);
+}
+.topic-group__header h2 {
+  font-family: $font-serif;
+  font-size: 25px;
+  line-height: 1.2;
+  margin: 0 0 5px;
+}
+.topic-group__header p {
+  color: var(--text-mute);
+  font-size: 15px;
+  margin: 0;
+}
+.topic-group__header > span {
+  flex: 0 0 auto;
+  color: var(--text-faint);
+  font-family: $font-mono;
+  font-size: 12px;
+  padding-top: 5px;
+}
+
 .post-list { list-style: none; margin: 0; padding: 0; }
 .post-list__item { padding: 26px 0; border-bottom: 1px solid var(--hairline); }
 .post-list__item:last-child { border-bottom: 0; }
+.post-list__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+.post-list__status,
+.post-list__topic {
+  display: inline-block;
+  font-family: $font-mono;
+  font-size: 12px;
+  letter-spacing: .04em;
+  color: var(--text-faint);
+}
+.post-list__status.is-draft {
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  padding: 1px 7px;
+}
+.post-list__topic::before { content: "·"; margin-right: 8px; color: var(--hairline); }
 .post-list__date {
   display: block;
   font-family: $font-mono;
@@ -524,6 +592,10 @@ sup.cite a:hover { color: var(--accent-strong); }
   .article__title { font-size: 30px; }
   .article__body { font-size: 18px; }
   .post-list__title { font-size: 22px; }
+  .topic-nav { justify-content: flex-start; margin-bottom: 36px; }
+  .topic-group { margin-bottom: 44px; }
+  .topic-group__header { display: block; }
+  .topic-group__header > span { display: block; padding-top: 8px; }
   .article-toc { margin-bottom: 28px; }
   .article-toc { scroll-margin-top: 16px; }
   .article-toc__list { padding: 8px 14px 12px; }

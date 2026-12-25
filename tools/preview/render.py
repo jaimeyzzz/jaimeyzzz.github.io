@@ -3,15 +3,15 @@
 blog_preview.py — preview blog drafts & posts locally, without Jekyll.
 
 Renders every file in _drafts/ and _posts/ into standalone HTML under
-.blog_preview/ using the real blog CSS (assets/css/blog.scss), so you can
+.preview/blog/ using the real blog CSS (assets/css/blog.scss), so you can
 see almost exactly what a post will look like once published — including
 drafts that are NOT committed and that nobody else can see.
 
 Usage:
-    python3 tools/preview/render.py            # regenerate .blog_preview/*.html
+    python3 tools/preview/render.py            # regenerate .preview/blog/*.html
     python3 tools/preview/render.py --shots    # also save PNG screenshots (needs playwright)
 
-Then open .blog_preview/index.html in a browser.
+Then open .preview/blog/index.html in a browser.
 """
 import os
 import re
@@ -26,7 +26,7 @@ import markdown
 
 # Repo root is two levels up from tools/preview/render.py
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-OUT = os.path.join(ROOT, ".blog_preview")
+OUT = os.path.join(ROOT, ".preview", "blog")
 
 # Markdown feature set shared by the live server and the screenshot renderer.
 MD_EXTS = [
@@ -206,11 +206,8 @@ INDEX_TMPL = """<!DOCTYPE html>
     <p class="masthead__tagline">{blog_tagline}</p>
   </header>
   <main>
-    {draft_section}
-    <h2 style="font-family:serif;margin:8px 0 4px">Published</h2>
-    <ul class="post-list">
-      {published}
-    </ul>
+    {topic_nav}
+    {topic_sections}
   </main>
 </div>
 </body>
@@ -221,6 +218,9 @@ INDEX_TMPL = """<!DOCTYPE html>
 def render_item(meta, body, css, fonts, blog_title, is_draft, date):
     refs = meta.get("references")
     body_html = render_markdown(process_citations(body, refs))
+    # Static pages live under .preview/blog and open directly via file://.
+    assets = os.path.relpath(os.path.join(ROOT, "assets"), OUT).replace(os.sep, "/")
+    body_html = re.sub(r'(src|href)="/assets/', rf'\1="{assets}/', body_html)
     references_html = render_references(refs)
     title = html.escape(str(meta.get("title", "(untitled)")))
     lead = meta.get("lead") or meta.get("description")
@@ -255,6 +255,41 @@ def collect_docs():
     return drafts, posts
 
 
+TOPICS = [
+    ("研究路线与思考", "学习规划、研究方法与个人问题意识。"),
+    ("Attention 与长上下文", "Attention 机制、KV、稀疏访问与长上下文建模。"),
+    ("Residual 与信息流", "跨层连接、Residual Stream 与深度方向的信息传递。"),
+    ("模型训练与优化", "MoE、优化器、训练动力学与参数效率。"),
+    ("推理计算与生成加速", "循环深度、隐空间推理与生成阶段的计算加速。"),
+]
+
+
+def group_by_topic(items, meta_index):
+    """Group tuples by explicit front-matter topic in a stable reading order."""
+    buckets = {name: [] for name, _ in TOPICS}
+    fallback = []
+    for item in items:
+        topic = str(item[meta_index].get("topic") or "").strip()
+        if topic in buckets:
+            buckets[topic].append(item)
+        else:
+            fallback.append(item)
+    def reading_order(item):
+        meta = item[meta_index]
+        try:
+            order = int(meta.get("topic_order", 999))
+        except (TypeError, ValueError):
+            order = 999
+        return order, str(meta.get("title") or "")
+    for topic_items in buckets.values():
+        topic_items.sort(key=reading_order)
+    fallback.sort(key=reading_order)
+    groups = [(name, description, buckets[name]) for name, description in TOPICS if buckets[name]]
+    if fallback:
+        groups.append(("其他", "尚未归入主线的文章。", fallback))
+    return groups
+
+
 def main():
     shots = "--shots" in sys.argv
     os.makedirs(OUT, exist_ok=True)
@@ -277,7 +312,7 @@ def main():
         out = os.path.join(OUT, slug + ".html")
         open(out, "w", encoding="utf-8").write(
             render_item(meta, body, css, fonts, blog_title, True, None))
-        drafts.append((meta, slug + ".html", None))
+        drafts.append((meta, slug + ".html", None, True))
 
     for path in sorted(glob.glob(os.path.join(ROOT, "_posts", "*.md")), reverse=True):
         meta, body = parse_doc(path)
@@ -288,31 +323,43 @@ def main():
         out = os.path.join(OUT, slug + ".html")
         open(out, "w", encoding="utf-8").write(
             render_item(meta, body, css, fonts, blog_title, False, date))
-        published.append((meta, slug + ".html", date))
+        published.append((meta, slug + ".html", date, False))
 
-    def li(meta, href, date, draft=False):
+    def li(meta, href, date, draft):
         title = html.escape(str(meta.get("title", "(untitled)")))
-        when = date.strftime("%Y · %b %-d") if date else "draft"
+        when = date.strftime("%Y · %b %-d") if date else "Draft"
+        topic = html.escape(str(meta.get("topic") or "其他"))
         summary = meta.get("description") or meta.get("lead") or ""
         summary = html.escape(str(summary))
-        return (f'<li class="post-list__item"><span class="post-list__date">{when}</span>'
+        status_class = " is-draft" if draft else ""
+        return (f'<li class="post-list__item"><div class="post-list__meta">'
+                f'<span class="post-list__status{status_class}">{when}</span>'
+                f'<span class="post-list__topic">{topic}</span></div>'
                 f'<h2 class="post-list__title"><a href="{href}">{title}</a></h2>'
                 f'<p class="post-list__excerpt">{summary}</p></li>')
 
-    draft_section = ""
-    if drafts:
-        items = "".join(li(m, h, d, True) for m, h, d in drafts)
-        draft_section = (
-            '<h2 style="font-family:serif;margin:8px 0 4px">Drafts '
-            '<span style="font-size:13px;color:var(--text-faint)">(only you can see these)</span></h2>'
-            f'<ul class="post-list">{items}</ul>')
+    groups = group_by_topic(drafts + published, 0)
+    topic_nav = '<nav class="topic-nav" aria-label="Topics">' + "".join(
+        f'<a href="#topic-{index}">{html.escape(name)}</a>'
+        for index, (name, _, _) in enumerate(groups, start=1)
+    ) + '</nav>'
+    topic_sections = []
+    for index, (name, description, items) in enumerate(groups, start=1):
+        draft_count = sum(1 for _, _, _, is_draft in items if is_draft)
+        count_text = f'{len(items)} 篇' + (f' · {draft_count} 篇草稿' if draft_count else '')
+        rows = "".join(li(*item) for item in items)
+        topic_sections.append(
+            f'<section class="topic-group" id="topic-{index}">'
+            f'<header class="topic-group__header"><div><h2>{html.escape(name)}</h2>'
+            f'<p>{html.escape(description)}</p></div><span>{count_text}</span></header>'
+            f'<ul class="post-list">{rows}</ul></section>'
+        )
 
     index_html = INDEX_TMPL.format(
         fonts=fonts, css=css, blog_title=html.escape(blog_title),
         blog_tagline=html.escape(blog_tagline),
-        draft_section=draft_section,
-        published="".join(li(m, h, d) for m, h, d in published) or
-                  '<li class="empty-note">Nothing published yet.</li>',
+        topic_nav=topic_nav,
+        topic_sections="".join(topic_sections) or '<p class="empty-note">Nothing here yet.</p>',
     )
     open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(index_html)
 

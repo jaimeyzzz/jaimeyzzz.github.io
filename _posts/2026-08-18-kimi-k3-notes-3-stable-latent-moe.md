@@ -3,6 +3,8 @@ title: "Kimi K3 学习笔记（三）：Stable LatentMoE"
 date: 2026-08-18
 description: "学习和整理 Kimi K3 中 Stable LatentMoE 的设计。"
 tags: [llm, learning-log, kimi, moe]
+topic: "模型训练与优化"
+topic_order: 2
 references:
   - key: sparsely-gated-moe
     title: "Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer"

@@ -2,6 +2,8 @@
 title: "人择"
 description: "开始记录我学习的过程。"
 tags: [llm, learning-log, 缘起]
+topic: "研究路线与思考"
+topic_order: 1
 disclaimer: false
 ---
 
