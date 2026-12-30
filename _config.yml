@@ -5,19 +5,19 @@ affiliation: Tsinghua University
 email: jaimeyzzz@outlook.com
 
 # Role line shown under the name in the hero
-role: Researcher, Computer Graphics & AI3D
+role: AI Infra, REDnote dots
 
 # Short intro paragraph that sits under the name. Wrap accents in <em>...</em>.
 tagline: >-
-  Researcher in <em>physically-based simulation</em>, building
-  computational tools that <em>unleash human creativity</em>.
-  Currently at <em>ByteDance</em>, previously CFX Tech Lead at
-  <em>miHoYo</em> (Lumi, Genshin Impact). Ph.D. from Tsinghua University,
-  advised by Prof. Shi-Min Hu.
+  I work on the <em>AI Infra</em> team at <em>REDnote dots</em>.
+  At <em>ByteDance</em>, I worked on 3D Gaussian Splatting (3DGS) and AI models for 3D content.
+  Before that, I was CFX Tech Lead at <em>miHoYo</em> (Lumi, Genshin Impact).
+  I earned my Ph.D. at Tsinghua University, advised by Prof. Shi-Min Hu.
 
 # Career chips shown in the hero (most recent first)
 career:
-  - "Now · ByteDance AI3D"
+  - "Now · REDnote dots · AI Infra"
+  - "ByteDance · 3DGS & AI 3D Models"
   - "2021–2024 · miHoYo CFX Lead"
   - "Ph.D. · Tsinghua, 2021"
 
