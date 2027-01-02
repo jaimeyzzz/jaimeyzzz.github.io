@@ -7,24 +7,28 @@ email: jaimeyzzz@outlook.com
 # Role line shown under the name in the hero
 role: AI Infra, REDnote dots
 
-# Short intro paragraph that sits under the name. Wrap accents in <em>...</em>.
-tagline: >-
-  I work on the <em>AI Infra</em> team at <em>REDnote dots</em>.
-  At <em>ByteDance</em>, I worked on 3D Gaussian Splatting (3DGS) and AI models for 3D content.
-  Before that, I was CFX Tech Lead at <em>miHoYo</em> (Lumi, Genshin Impact).
-  I earned my Ph.D. at Tsinghua University, advised by Prof. Shi-Min Hu.
-
-# Career chips shown in the hero (most recent first)
+# Homepage experience and education, most recent first.
 career:
-  - "Now · REDnote dots · AI Infra"
-  - "ByteDance · 3DGS & AI 3D Models"
-  - "2021–2024 · miHoYo CFX Lead"
-  - "Ph.D. · Tsinghua, 2021"
+  - period: Present
+    organization: REDnote
+    detail: dots AI Infra Team
+  - period: 2024–2026
+    organization: ByteDance
+    detail: 3D Gaussian Splatting (3DGS) and AI models for 3D content
+  - period: 2021–2024
+    organization: miHoYo
+    detail: CFX Tech Lead
+  - period: 2016–2021
+    organization: Tsinghua University
+    detail: Ph.D.
+  - period: 2012–2016
+    organization: Tsinghua University
+    detail: Bachelor’s degree
 
 # Search Engine Optimization (SEO)
 # The following information is used to improve the website traffic from search engines, e.g., Google.
 keywords: Jia-Ming Lu, Computer Graphics
-description: 
+description: Jia-Ming Lu works on the dots AI Infra team at REDnote. He previously worked at ByteDance and miHoYo and earned his Ph.D. and bachelor’s degree at Tsinghua University.
 canonical: https://www.jaimeyzzz.com/
 url: https://www.jaimeyzzz.com
 baseurl: ""

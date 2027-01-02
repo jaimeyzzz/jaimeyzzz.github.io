@@ -91,9 +91,15 @@
 
         <h1 class="hero__name">Jia-Ming <span class="hero__name-last">Lu.</span></h1>
 
-        {% if site.tagline %}
-        <p class="hero__tagline">{{ site.tagline }}</p>
-        {% endif %}
+        <ul class="hero__career" aria-label="Experience and education">
+          {% for entry in site.career %}
+          <li>
+            <span class="hero__period">{{ entry.period }}</span>
+            <span class="hero__org">{{ entry.organization }}</span>
+            <span class="hero__detail">{{ entry.detail }}</span>
+          </li>
+          {% endfor %}
+        </ul>
 
         <nav class="hero__contact">
           {% if site.email %}<a href="mailto:{{ site.email }}">{{ site.email }}</a>{% endif %}

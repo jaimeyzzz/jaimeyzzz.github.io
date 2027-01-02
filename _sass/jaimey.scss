@@ -223,19 +223,32 @@ html {
   color: var(--accent);
 }
 
-.hero__tagline {
-  font-family: $font-serif;
-  font-size: 21px;
-  line-height: 1.55;
-  font-weight: 400;
-  color: var(--text-mute);
+.hero__career {
   margin: 0;
-  max-width: 720px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  font: 18px/1.4 $font-serif;
 }
-.hero__tagline em {
-  color: var(--text);
-  font-style: italic;
-  font-weight: 500;
+.hero__career li {
+  display: grid;
+  grid-template-columns: 100px 165px 1fr;
+  align-items: baseline;
+  column-gap: 18px;
+}
+.hero__period {
+  font: 13px/1.4 $font-mono;
+  color: var(--text-mute);
+  white-space: nowrap;
+}
+.hero__org { font-weight: 500; }
+.hero__detail { color: var(--text-mute); }
+@media (max-width: 760px) {
+  .hero__career { gap: 12px; font-size: 17px; }
+  .hero__career li { grid-template-columns: 84px 1fr; column-gap: 12px; }
+  .hero__period { font-size: 12px; }
+  .hero__detail { grid-column: 2; font-size: 16px; }
 }
 
 .hero__contact {
@@ -832,7 +845,6 @@ html {
   .hero { padding: 56px 0 12px; gap: 18px; }
   .hero__epigraph { font-size: 12.5px; }
   .hero__name { font-size: 52px; line-height: 1.02; letter-spacing: -0.025em; white-space: normal; }
-  .hero__tagline { font-size: 17px; line-height: 1.5; }
   .hero__contact { font-size: 12px; }
   .hero__sep { margin: 0 6px; }
 
